@@ -1,0 +1,429 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NutriAI — Expert Nutrition Agent</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    background: #ffffff;
+    color: #1f2328;
+  }
+  .wrapper { max-width: 760px; margin: 0 auto; padding: 32px 20px 48px; }
+
+  /* Header */
+  .header { text-align: center; padding-bottom: 28px; border-bottom: 1px solid #e5e7eb; margin-bottom: 32px; }
+  .header h1 { font-size: 26px; font-weight: 700; color: #1f2328; letter-spacing: -0.3px; }
+  .header h1 span { color: #3b82d4; }
+  .header p { color: #57606a; margin-top: 6px; font-size: 14px; max-width: 560px; margin-left: auto; margin-right: auto; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+  .badge {
+    background: #f7f8fa;
+    border: 1px solid #e5e7eb;
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-size: 12px;
+    color: #57606a;
+    font-weight: 500;
+  }
+
+  /* Section */
+  .section { margin-bottom: 36px; }
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1f2328;
+    margin-bottom: 14px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #3b82d4;
+    display: inline-block;
+  }
+
+  /* Cards grid */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+  .card {
+    background: #f7f8fa;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .card h4 { font-size: 13px; font-weight: 700; color: #3b82d4; margin-bottom: 6px; }
+  .card p { font-size: 13px; color: #57606a; line-height: 1.55; }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead tr { background: #f7f8fa; }
+  th { text-align: left; padding: 9px 12px; font-weight: 600; color: #1f2328; border-bottom: 2px solid #e5e7eb; }
+  td { padding: 8px 12px; border-bottom: 1px solid #e5e7eb; color: #1f2328; }
+  tr:last-child td { border-bottom: none; }
+  .tag { display: inline-block; font-size: 11px; border-radius: 4px; padding: 2px 7px; font-weight: 600; }
+  .tag-green { background: #d1fae5; color: #065f46; }
+  .tag-yellow { background: #fef9c3; color: #854d0e; }
+  .tag-red { background: #fee2e2; color: #991b1b; }
+  .tag-blue { background: #dbeafe; color: #1e40af; }
+
+  /* Macro bar */
+  .macro-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .macro-label { width: 110px; font-size: 13px; font-weight: 600; color: #1f2328; }
+  .bar-track { flex: 1; height: 10px; background: #e5e7eb; border-radius: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 6px; }
+  .bar-carb  { background: #3b82d4; width: 50%; }
+  .bar-prot  { background: #7c5cd8; width: 25%; }
+  .bar-fat   { background: #f59e0b; width: 25%; }
+  .bar-fiber { background: #10b981; width: 40%; }
+  .macro-val { width: 80px; font-size: 12px; color: #57606a; text-align: right; }
+
+  /* Meal plan */
+  .meal-block { background: #f7f8fa; border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 12px; overflow: hidden; }
+  .meal-header { padding: 10px 16px; background: #3b82d4; color: #ffffff; font-weight: 700; font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
+  .meal-header span { font-weight: 400; font-size: 12px; opacity: 0.9; }
+  .meal-body { padding: 12px 16px; font-size: 13px; color: #1f2328; }
+  .meal-body ul { padding-left: 18px; }
+  .meal-body ul li { margin-bottom: 4px; }
+
+  /* Tips */
+  .tip-list { list-style: none; padding: 0; }
+  .tip-list li {
+    padding: 10px 14px;
+    border-left: 3px solid #3b82d4;
+    background: #f7f8fa;
+    margin-bottom: 8px;
+    border-radius: 0 6px 6px 0;
+    font-size: 13px;
+    color: #1f2328;
+  }
+  .tip-list li strong { color: #3b82d4; }
+
+  /* Deficiency alert */
+  .alert { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 8px; margin-bottom: 10px; font-size: 13px; }
+  .alert-warn { background: #fef9c3; border: 1px solid #fde68a; }
+  .alert-info { background: #dbeafe; border: 1px solid #bfdbfe; }
+  .alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .alert-text strong { display: block; margin-bottom: 2px; color: #1f2328; }
+  .alert-text p { color: #57606a; }
+
+  /* Progress ring label */
+  .ring-row { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 10px; }
+  .ring-item { text-align: center; }
+  .ring-item .ring-val { font-size: 20px; font-weight: 700; color: #3b82d4; }
+  .ring-item .ring-lbl { font-size: 11px; color: #57606a; }
+
+  /* Divider */
+  hr { border: none; border-top: 1px solid #e5e7eb; margin: 28px 0; }
+
+  /* Footer */
+  .footer { text-align: center; font-size: 12px; color: #57606a; border-top: 1px solid #e5e7eb; padding-top: 18px; margin-top: 40px; }
+
+  .highlight-blue { color: #3b82d4; font-weight: 700; }
+  .highlight-purple { color: #7c5cd8; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  
+  <div class="header">
+    <h1><span>Nutri</span>AI — Expert Nutrition Agent</h1>
+    <p>Evidence-based nutrition guidance: calorie analysis, personalized meal plans, deficiency tracking, and preventive health strategies.</p>
+    <div class="badge-row">
+      <span class="badge">Calorie &amp; Macro Analysis</span>
+      <span class="badge">Personalized Diet Plans</span>
+      <span class="badge">Vitamin &amp; Mineral Tracking</span>
+      <span class="badge">Preventive Health</span>
+      <span class="badge">Meal Suggestions</span>
+      <span class="badge">Evidence-Based</span>
+    </div>
+  </div>
+
+  
+  <div class="section">
+    <div class="section-title">What NutriAI Does</div>
+    <div class="card-grid">
+      <div class="card">
+        <h4>Calorie &amp; Macro Estimation</h4>
+        <p>Analyze any meal or food item to estimate calories, protein, carbs, fats, and fiber with trusted database accuracy.</p>
+      </div>
+      <div class="card">
+        <h4>Personalized Diet Plans</h4>
+        <p>Generate custom plans based on your age, gender, weight, height, health conditions, allergies, culture &amp; goals.</p>
+      </div>
+      <div class="card">
+        <h4>Micronutrient Analysis</h4>
+        <p>Track vitamins (A, B, C, D, E, K) and minerals (iron, calcium, zinc, magnesium) vs. daily recommended values.</p>
+      </div>
+      <div class="card">
+        <h4>Deficiency Detection</h4>
+        <p>Identify nutritional gaps in your diet and receive targeted food-based corrections before deficiencies worsen.</p>
+      </div>
+      <div class="card">
+        <h4>Preventive Nutrition</h4>
+        <p>Evidence-based strategies for managing diabetes, obesity, hypertension, heart health &amp; general wellness.</p>
+      </div>
+      <div class="card">
+        <h4>Meal Tracking &amp; Comparison</h4>
+        <p>Log daily meals, compare intake against RDA/DRI values, and get actionable improvement suggestions.</p>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="section">
+    <div class="section-title">Sample User Profile</div>
+    <table>
+      <thead><tr><th>Parameter</th><th>Value</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Age / Gender</td><td>34 years / Female</td><td>Pre-menopausal; higher iron needs</td></tr>
+        <tr><td>Weight / Height</td><td>72 kg / 165 cm</td><td>BMI: 26.4 — Overweight range</td></tr>
+        <tr><td>Goal</td><td>Weight loss + energy</td><td>Target: lose 6 kg over 3 months</td></tr>
+        <tr><td>Activity Level</td><td>Moderately active</td><td>3–4 workouts/week</td></tr>
+        <tr><td>Conditions</td><td>Pre-diabetes, mild anemia</td><td>Low glycemic &amp; iron-rich focus</td></tr>
+        <tr><td>Allergies</td><td>Lactose intolerant</td><td>Dairy-free alternatives recommended</td></tr>
+        <tr><td>Diet Preference</td><td>Flexitarian</td><td>Mostly plant-based, occasional fish</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  
+  <div class="section">
+    <div class="section-title">Daily Calorie &amp; Macro Targets</div>
+    <div class="ring-row">
+      <div class="ring-item"><div class="ring-val">1,720</div><div class="ring-lbl">Target kcal/day</div></div>
+      <div class="ring-item"><div class="ring-val" style="color:#7c5cd8">108g</div><div class="ring-lbl">Protein</div></div>
+      <div class="ring-item"><div class="ring-val" style="color:#3b82d4">215g</div><div class="ring-lbl">Carbohydrates</div></div>
+      <div class="ring-item"><div class="ring-val" style="color:#f59e0b">48g</div><div class="ring-lbl">Total Fat</div></div>
+      <div class="ring-item"><div class="ring-val" style="color:#10b981">28g</div><div class="ring-lbl">Fiber</div></div>
+    </div>
+    <div style="margin-top:20px">
+      <div class="macro-row"><div class="macro-label">Carbohydrates</div><div class="bar-track"><div class="bar-fill bar-carb"></div></div><div class="macro-val">215g · 50%</div></div>
+      <div class="macro-row"><div class="macro-label">Protein</div><div class="bar-track"><div class="bar-fill bar-prot"></div></div><div class="macro-val">108g · 25%</div></div>
+      <div class="macro-row"><div class="macro-label">Fat</div><div class="bar-track"><div class="bar-fill bar-fat"></div></div><div class="macro-val">48g · 25%</div></div>
+      <div class="macro-row"><div class="macro-label">Fiber</div><div class="bar-track"><div class="bar-fill bar-fiber"></div></div><div class="macro-val">28g · goal</div></div>
+    </div>
+  </div>
+
+  
+  <div class="section">
+    <div class="section-title">Sample 1-Day Meal Plan</div>
+
+    <div class="meal-block">
+      <div class="meal-header">Breakfast — 7:00 AM <span>~420 kcal</span></div>
+      <div class="meal-body">
+        <ul>
+          <li>Overnight oats (rolled oats 60g) with almond milk, chia seeds 1 tbsp</li>
+          <li>Mixed berries (strawberry, blueberry) 80g — antioxidant boost</li>
+          <li>1 boiled egg or 2 tbsp hemp seeds (protein, iron)</li>
+          <li>Green tea or black coffee (unsweetened)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="meal-block">
+      <div class="meal-header">Mid-Morning Snack — 10:30 AM <span>~160 kcal</span></div>
+      <div class="meal-body">
+        <ul>
+          <li>1 medium apple + 1 tbsp almond butter</li>
+          <li>Low GI fruit — slows blood sugar rise</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="meal-block">
+      <div class="meal-header">Lunch — 1:00 PM <span>~520 kcal</span></div>
+      <div class="meal-body">
+        <ul>
+          <li>Lentil &amp; spinach soup (1.5 cups) — high iron, protein, folate</li>
+          <li>Whole wheat pita (1 medium) or brown rice (¾ cup cooked)</li>
+          <li>Cucumber + tomato salad with olive oil &amp; lemon dressing</li>
+          <li>Water or unsweetened herbal tea</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="meal-block">
+      <div class="meal-header">Afternoon Snack — 4:00 PM <span>~130 kcal</span></div>
+      <div class="meal-body">
+        <ul>
+          <li>Handful of mixed nuts (almonds, walnuts) — 25g</li>
+          <li>Provides Omega-3, magnesium, vitamin E</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="meal-block">
+      <div class="meal-header">Dinner — 7:00 PM <span>~490 kcal</span></div>
+      <div class="meal-body">
+        <ul>
+          <li>Grilled salmon fillet 120g (or tofu 150g for plant-based) — Omega-3, D, B12</li>
+          <li>Steamed broccoli + carrots (1 cup) with garlic &amp; olive oil</li>
+          <li>Quinoa 80g (dry) — complete protein, all 9 essential amino acids</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="section">
+    <div class="section-title">Micronutrient Status (vs. Daily RDA)</div>
+    <table>
+      <thead><tr><th>Nutrient</th><th>Daily RDA</th><th>Est. Intake</th><th>Coverage</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Iron</td><td>18 mg</td><td>14 mg</td><td>78%</td><td><span class="tag tag-yellow">Low — Boost</span></td></tr>
+        <tr><td>Vitamin D</td><td>600 IU</td><td>320 IU</td><td>53%</td><td><span class="tag tag-red">Deficient</span></td></tr>
+        <tr><td>Calcium</td><td>1000 mg</td><td>680 mg</td><td>68%</td><td><span class="tag tag-yellow">Low — Boost</span></td></tr>
+        <tr><td>Vitamin C</td><td>75 mg</td><td>110 mg</td><td>147%</td><td><span class="tag tag-green">Optimal</span></td></tr>
+        <tr><td>Vitamin B12</td><td>2.4 mcg</td><td>2.1 mcg</td><td>88%</td><td><span class="tag tag-blue">Near Target</span></td></tr>
+        <tr><td>Magnesium</td><td>320 mg</td><td>290 mg</td><td>91%</td><td><span class="tag tag-blue">Near Target</span></td></tr>
+        <tr><td>Folate</td><td>400 mcg</td><td>430 mcg</td><td>108%</td><td><span class="tag tag-green">Optimal</span></td></tr>
+        <tr><td>Zinc</td><td>8 mg</td><td>6.5 mg</td><td>81%</td><td><span class="tag tag-yellow">Low — Boost</span></td></tr>
+        <tr><td>Omega-3</td><td>1.1 g</td><td>1.4 g</td><td>127%</td><td><span class="tag tag-green">Optimal</span></td></tr>
+        <tr><td>Potassium</td><td>2600 mg</td><td>2450 mg</td><td>94%</td><td><span class="tag tag-blue">Near Target</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  
+  <div class="section">
+    <div class="section-title">Deficiency Alerts &amp; Corrections</div>
+    <div class="alert alert-warn">
+      <div class="alert-icon">⚠</div>
+      <div class="alert-text">
+        <strong>Vitamin D — Deficient (53% RDA)</strong>
+        <p>Add: fortified oat milk, egg yolks, canned salmon, or 15 min daily sun exposure. Consider D3 supplement (1000–2000 IU) after consulting your doctor.</p>
+      </div>
+    </div>
+    <div class="alert alert-warn">
+      <div class="alert-icon">⚠</div>
+      <div class="alert-text">
+        <strong>Iron — Below Target (78% RDA)</strong>
+        <p>Pair iron-rich foods (lentils, spinach, tofu, pumpkin seeds) with vitamin C sources (lemon juice, bell pepper) to boost non-heme iron absorption by up to 67%.</p>
+      </div>
+    </div>
+    <div class="alert alert-warn">
+      <div class="alert-icon">⚠</div>
+      <div class="alert-text">
+        <strong>Calcium — Low (68% RDA) — Lactose Intolerant</strong>
+        <p>Use: fortified almond/oat milk (300 mg/cup), white beans, kale, broccoli, tahini. Avoid calcium-blocking excess spinach oxalate in same meal as main calcium source.</p>
+      </div>
+    </div>
+    <div class="alert alert-info">
+      <div class="alert-icon">ℹ</div>
+      <div class="alert-text">
+        <strong>Zinc — Slightly Low (81% RDA)</strong>
+        <p>Boost with: pumpkin seeds, hemp seeds, chickpeas, cashews, oats. Zinc absorption improves when phytate is reduced by soaking legumes overnight.</p>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="section">
+    <div class="section-title">Preventive Nutrition Strategies</div>
+    <table>
+      <thead><tr><th>Condition</th><th>Key Focus</th><th>Recommended Foods</th><th>Foods to Limit</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Pre-Diabetes</strong></td>
+          <td>Low GI, fiber, portion control</td>
+          <td>Lentils, oats, leafy greens, berries, nuts</td>
+          <td>White rice, sugary drinks, refined bread</td>
+        </tr>
+        <tr>
+          <td><strong>Obesity</strong></td>
+          <td>Caloric deficit, satiety foods</td>
+          <td>Lean protein, vegetables, legumes, water-rich foods</td>
+          <td>Ultra-processed food, fried items, alcohol</td>
+        </tr>
+        <tr>
+          <td><strong>Hypertension</strong></td>
+          <td>DASH diet, low sodium</td>
+          <td>Bananas, sweet potatoes, beets, salmon, oats</td>
+          <td>Salty snacks, canned soups, processed meat</td>
+        </tr>
+        <tr>
+          <td><strong>Heart Health</strong></td>
+          <td>Unsaturated fats, omega-3</td>
+          <td>Walnuts, avocado, olive oil, fatty fish, flaxseed</td>
+          <td>Trans fats, saturated fat, excess red meat</td>
+        </tr>
+        <tr>
+          <td><strong>Anemia</strong></td>
+          <td>Iron + vitamin C pairing</td>
+          <td>Spinach, lentils, fortified cereals, pumpkin seeds</td>
+          <td>Coffee/tea with meals, excess calcium with iron</td>
+        </tr>
+        <tr>
+          <td><strong>General Wellness</strong></td>
+          <td>Diversity, whole foods, hydration</td>
+          <td>Rainbow vegetables, whole grains, fermented foods</td>
+          <td>Added sugars, artificial additives, crash diets</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  
+  <div class="section">
+    <div class="section-title">Top Actionable Tips for This Profile</div>
+    <ul class="tip-list">
+      <li><strong>Eat the rainbow daily:</strong> Aim for 5+ colors of vegetables and fruits to maximize phytonutrient and micronutrient diversity.</li>
+      <li><strong>Pair iron + Vitamin C:</strong> Squeeze lemon over lentil dishes or add bell peppers to spinach salad — boosts iron absorption significantly.</li>
+      <li><strong>Time carbs wisely:</strong> For pre-diabetes, consume complex carbs earlier in the day when insulin sensitivity is higher.</li>
+      <li><strong>Prioritize protein at breakfast:</strong> 20–30g protein at the first meal reduces hunger hormones (ghrelin) and prevents blood sugar spikes.</li>
+      <li><strong>Stay hydrated:</strong> 2.5–3L water/day. Thirst is often confused with hunger — drink a glass before each meal.</li>
+      <li><strong>Soak &amp; sprout legumes:</strong> Reduces phytates, improving zinc, iron, and calcium absorption from plant foods.</li>
+      <li><strong>Mindful eating:</strong> Eat slowly, chew thoroughly, avoid screens during meals — reduces caloric intake by up to 15%.</li>
+      <li><strong>Supplement wisely:</strong> Vitamin D3 + K2 combo for bone health (dairy-free profile). Always consult a registered dietitian or physician before supplementing.</li>
+    </ul>
+  </div>
+
+  
+  <div class="section">
+    <div class="section-title">How to Use NutriAI</div>
+    <div class="card-grid">
+      <div class="card">
+        <h4>Describe a Meal</h4>
+        <p>Tell NutriAI what you ate — "2 eggs, toast, and OJ" — and get instant calorie &amp; macro breakdown.</p>
+      </div>
+      <div class="card">
+        <h4>Share Your Profile</h4>
+        <p>Provide age, weight, height, health goals, and allergies to receive a fully personalized diet plan.</p>
+      </div>
+      <div class="card">
+        <h4>Ask Nutrition Questions</h4>
+        <p>"What foods are high in magnesium?" or "How do I reduce blood sugar naturally?" — evidence-based answers, always.</p>
+      </div>
+      <div class="card">
+        <h4>Track Your Day</h4>
+        <p>Log breakfast, lunch, dinner, and snacks. NutriAI compares against your RDA targets and flags gaps.</p>
+      </div>
+      <div class="card">
+        <h4>Request Meal Swaps</h4>
+        <p>Don't like a suggested meal? Ask for alternatives — NutriAI respects your culture, taste, and budget.</p>
+      </div>
+      <div class="card">
+        <h4>Health Condition Guidance</h4>
+        <p>Get tailored strategies for diabetes, heart health, weight loss, gut health, and more — safely and clearly.</p>
+      </div>
+    </div>
+  </div>
+
+  <hr />
+
+  
+  <div style="background:#fef9c3;border:1px solid #fde68a;border-radius:8px;padding:14px 16px;font-size:13px;color:#57606a">
+    <strong style="color:#1f2328">Medical Disclaimer:</strong> NutriAI provides general nutrition education and evidence-based guidance only.
+    It is not a substitute for professional medical or dietary advice. Always consult a registered dietitian, nutritionist,
+    or physician before making significant changes to your diet, especially if you have an existing medical condition.
+  </div>
+
+  
+  <div class="footer">
+    Made with IBM Bob
+  </div>
+
+</div>
+</body>
+</html>
